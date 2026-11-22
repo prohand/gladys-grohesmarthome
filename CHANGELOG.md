@@ -6,6 +6,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-22
+
 ### Added
 
 - First version of the GROHE Smarthome integration, built on the official Gladys
@@ -27,4 +29,5 @@ All notable changes to this integration are documented here. The format follows
 - Catalog: `cloud` transport, search keywords and the European countries GROHE
   Smarthome is sold in.
 
-[Unreleased]: https://github.com/prohand/gladys-grohesmarthome/commits/main
+[Unreleased]: https://github.com/prohand/gladys-grohesmarthome/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/prohand/gladys-grohesmarthome/releases/tag/v1.0.1
