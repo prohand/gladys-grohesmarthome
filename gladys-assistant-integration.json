@@ -1,0 +1,752 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "GROHE Smarthome",
+  "description": {
+    "en": "Watch for water leaks and control GROHE Sense, Sense Guard and Blue from Gladys.",
+    "fr": "Surveillez les fuites d'eau et pilotez GROHE Sense, Sense Guard et Blue depuis Gladys.",
+    "de": "Wasserlecks überwachen und GROHE Sense, Sense Guard und Blue mit Gladys steuern.",
+    "es": "Vigile las fugas de agua y controle GROHE Sense, Sense Guard y Blue desde Gladys."
+  },
+  "version": "1.0.0",
+  "docker_image": "ghcr.io/prohand/gladys-grohesmarthome:1.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/prohand/gladys-grohesmarthome/main/cover.png",
+  "categories": ["security", "appliances", "environment"],
+  "keywords": [
+    "grohe sense",
+    "sense guard",
+    "grohe blue",
+    "ondus",
+    "water leak",
+    "fuite d'eau",
+    "wasserleck",
+    "fuga de agua",
+    "vanne d'eau",
+    "smarthome"
+  ],
+  "countries": [
+    "AT",
+    "BE",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "HU",
+    "IE",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "SE",
+    "SK"
+  ],
+  "transports": ["cloud"],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
+      "description": {
+        "en": "Sign in with the account of the GROHE Sense app (GROHE ONDUS): the integration reads your Sense, Sense Guard and Blue from the GROHE cloud. An Internet access is needed. Once the connection works, add your appliances from the Discover tab.",
+        "fr": "Connectez-vous avec le compte de l'application GROHE Sense (GROHE ONDUS) : l'intégration lit vos Sense, Sense Guard et Blue depuis le cloud GROHE. Un accès Internet est nécessaire. Une fois la connexion établie, ajoutez vos appareils depuis l'onglet Découvrir.",
+        "de": "Melde dich mit dem Konto der GROHE-Sense-App (GROHE ONDUS) an: Die Integration liest deine Sense, Sense Guard und Blue aus der GROHE-Cloud. Ein Internetzugang ist nötig. Sobald die Verbindung steht, füge deine Geräte über den Reiter Entdecken hinzu.",
+        "es": "Inicie sesión con la cuenta de la app GROHE Sense (GROHE ONDUS): la integración lee sus Sense, Sense Guard y Blue desde la nube GROHE. Se necesita acceso a Internet. Cuando la conexión funcione, añada sus dispositivos desde la pestaña Descubrir."
+      },
+      "links": [
+        {
+          "url": "https://github.com/prohand/gladys-grohesmarthome/blob/main/docs/en.md",
+          "label": {
+            "en": "Integration documentation",
+            "fr": "Documentation de l'intégration",
+            "de": "Dokumentation der Integration",
+            "es": "Documentación de la integración"
+          }
+        }
+      ]
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "GROHE e-mail",
+        "fr": "E-mail GROHE",
+        "de": "GROHE-E-Mail",
+        "es": "Correo GROHE"
+      },
+      "description": {
+        "en": "The e-mail address you sign in to the GROHE Sense app with.",
+        "fr": "L'adresse e-mail avec laquelle vous vous connectez à l'application GROHE Sense.",
+        "de": "Die E-Mail-Adresse, mit der du dich in der GROHE-Sense-App anmeldest.",
+        "es": "La dirección de correo con la que inicia sesión en la app GROHE Sense."
+      },
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "GROHE password",
+        "fr": "Mot de passe GROHE",
+        "de": "GROHE-Passwort",
+        "es": "Contraseña GROHE"
+      },
+      "description": {
+        "en": "The password of that account. It stays in Gladys and is only sent to GROHE.",
+        "fr": "Le mot de passe de ce compte. Il reste dans Gladys et n'est envoyé qu'à GROHE.",
+        "de": "Das Passwort dieses Kontos. Es bleibt in Gladys und wird nur an GROHE gesendet.",
+        "es": "La contraseña de esa cuenta. Se queda en Gladys y solo se envía a GROHE."
+      },
+      "required": true
+    },
+    {
+      "key": "poll_frequency",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often the GROHE cloud is read, in seconds (60 to 3600). One read covers every appliance. Below 300, GROHE may slow the account down.",
+        "fr": "Fréquence de lecture du cloud GROHE, en secondes (60 à 3600). Une lecture couvre tous les appareils. En dessous de 300, GROHE peut ralentir le compte.",
+        "de": "Wie oft die GROHE-Cloud gelesen wird, in Sekunden (60 bis 3600). Ein Lesevorgang deckt alle Geräte ab. Unter 300 kann GROHE das Konto ausbremsen.",
+        "es": "Frecuencia de lectura de la nube GROHE, en segundos (60 a 3600). Una lectura cubre todos los dispositivos. Por debajo de 300, GROHE puede ralentizar la cuenta."
+      },
+      "required": false,
+      "default": 300,
+      "min": 60,
+      "max": 3600
+    },
+    {
+      "key": "debug_logs",
+      "type": "boolean",
+      "label": {
+        "en": "Detailed logs",
+        "fr": "Journaux détaillés",
+        "de": "Ausführliche Protokolle",
+        "es": "Registros detallados"
+      },
+      "description": {
+        "en": "Write every read of the GROHE cloud in the logs, to understand a problem. Passwords and tokens are never written.",
+        "fr": "Écrit chaque lecture du cloud GROHE dans les journaux, pour comprendre un problème. Les mots de passe et jetons ne sont jamais écrits.",
+        "de": "Schreibt jeden Lesevorgang der GROHE-Cloud in die Protokolle, um ein Problem zu verstehen. Passwörter und Tokens werden nie geschrieben.",
+        "es": "Escribe cada lectura de la nube GROHE en los registros, para entender un problema. Las contraseñas y los tokens nunca se escriben."
+      },
+      "required": false,
+      "default": false
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Sign in to GROHE and list the appliances found.",
+        "fr": "Se connecte à GROHE et liste les appareils trouvés.",
+        "de": "Meldet sich bei GROHE an und listet die gefundenen Geräte auf.",
+        "es": "Inicia sesión en GROHE y lista los dispositivos encontrados."
+      },
+      "timeout_seconds": 60
+    }
+  ],
+  "widgets": [
+    {
+      "key": "grohe_overview",
+      "label": {
+        "en": "GROHE water",
+        "fr": "Eau GROHE",
+        "de": "GROHE-Wasser",
+        "es": "Agua GROHE"
+      },
+      "description": {
+        "en": "Leaks, valves, water pressure and the last GROHE notifications.",
+        "fr": "Fuites, vannes, pression d'eau et dernières notifications GROHE.",
+        "de": "Lecks, Ventile, Wasserdruck und die letzten GROHE-Benachrichtigungen.",
+        "es": "Fugas, válvulas, presión del agua y últimas notificaciones GROHE."
+      },
+      "icon": "droplet",
+      "settings": [
+        {
+          "key": "notifications",
+          "type": "number",
+          "label": {
+            "en": "Notifications shown",
+            "fr": "Notifications affichées",
+            "de": "Angezeigte Benachrichtigungen",
+            "es": "Notificaciones mostradas"
+          },
+          "description": {
+            "en": "How many of the last GROHE notifications are listed (0 to 8).",
+            "fr": "Nombre de dernières notifications GROHE à lister (0 à 8).",
+            "de": "Wie viele der letzten GROHE-Benachrichtigungen aufgelistet werden (0 bis 8).",
+            "es": "Cuántas de las últimas notificaciones GROHE se listan (0 a 8)."
+          },
+          "required": false,
+          "default": 5,
+          "min": 0,
+          "max": 8
+        }
+      ],
+      "action_timeout_seconds": 60
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "leak_detected",
+      "label": {
+        "en": "A GROHE water leak is detected",
+        "fr": "Une fuite d'eau GROHE est détectée",
+        "de": "Ein GROHE-Wasserleck wird erkannt",
+        "es": "Se detecta una fuga de agua GROHE"
+      },
+      "description": {
+        "en": "Flooding, water detected, pipe break or micro-leak reported by a GROHE appliance.",
+        "fr": "Inondation, présence d'eau, rupture de canalisation ou micro-fuite signalée par un appareil GROHE.",
+        "de": "Überschwemmung, erkanntes Wasser, Rohrbruch oder Mikroleck, gemeldet von einem GROHE-Gerät.",
+        "es": "Inundación, agua detectada, rotura de tubería o microfuga notificada por un dispositivo GROHE."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Appliance",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "code",
+          "type": "string",
+          "label": {
+            "en": "GROHE code",
+            "fr": "Code GROHE",
+            "de": "GROHE-Code",
+            "es": "Código GROHE"
+          }
+        },
+        {
+          "key": "message_en",
+          "type": "string",
+          "label": {
+            "en": "Message (English)",
+            "fr": "Message (anglais)",
+            "de": "Nachricht (Englisch)",
+            "es": "Mensaje (inglés)"
+          }
+        },
+        {
+          "key": "message_fr",
+          "type": "string",
+          "label": {
+            "en": "Message (French)",
+            "fr": "Message (français)",
+            "de": "Nachricht (Französisch)",
+            "es": "Mensaje (francés)"
+          }
+        },
+        {
+          "key": "message_de",
+          "type": "string",
+          "label": {
+            "en": "Message (German)",
+            "fr": "Message (allemand)",
+            "de": "Nachricht (Deutsch)",
+            "es": "Mensaje (alemán)"
+          }
+        },
+        {
+          "key": "message_es",
+          "type": "string",
+          "label": {
+            "en": "Message (Spanish)",
+            "fr": "Message (espagnol)",
+            "de": "Nachricht (Spanisch)",
+            "es": "Mensaje (español)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "notification_received",
+      "label": {
+        "en": "A GROHE notification arrives",
+        "fr": "Une notification GROHE arrive",
+        "de": "Eine GROHE-Benachrichtigung trifft ein",
+        "es": "Llega una notificación GROHE"
+      },
+      "description": {
+        "en": "Any new notification of the GROHE app: frost, low battery, unusual water use, leak...",
+        "fr": "Toute nouvelle notification de l'application GROHE : gel, pile faible, consommation inhabituelle, fuite...",
+        "de": "Jede neue Benachrichtigung der GROHE-App: Frost, schwache Batterie, ungewöhnlicher Verbrauch, Leck...",
+        "es": "Cualquier notificación nueva de la app GROHE: helada, batería baja, consumo inusual, fuga..."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Appliance",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          },
+          "required": false
+        },
+        {
+          "key": "level",
+          "type": "multi_select",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          },
+          "options": [
+            {
+              "value": "info",
+              "label": {
+                "en": "Information",
+                "fr": "Information",
+                "de": "Information",
+                "es": "Información"
+              }
+            },
+            {
+              "value": "warning",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Aviso"
+              }
+            },
+            {
+              "value": "alarm",
+              "label": {
+                "en": "Alarm",
+                "fr": "Alarme",
+                "de": "Alarm",
+                "es": "Alarma"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "code",
+          "type": "string",
+          "label": {
+            "en": "GROHE code",
+            "fr": "Code GROHE",
+            "de": "GROHE-Code",
+            "es": "Código GROHE"
+          }
+        },
+        {
+          "key": "message_en",
+          "type": "string",
+          "label": {
+            "en": "Message (English)",
+            "fr": "Message (anglais)",
+            "de": "Nachricht (Englisch)",
+            "es": "Mensaje (inglés)"
+          }
+        },
+        {
+          "key": "message_fr",
+          "type": "string",
+          "label": {
+            "en": "Message (French)",
+            "fr": "Message (français)",
+            "de": "Nachricht (Französisch)",
+            "es": "Mensaje (francés)"
+          }
+        },
+        {
+          "key": "message_de",
+          "type": "string",
+          "label": {
+            "en": "Message (German)",
+            "fr": "Message (allemand)",
+            "de": "Nachricht (Deutsch)",
+            "es": "Mensaje (alemán)"
+          }
+        },
+        {
+          "key": "message_es",
+          "type": "string",
+          "label": {
+            "en": "Message (Spanish)",
+            "fr": "Message (espagnol)",
+            "de": "Nachricht (Spanisch)",
+            "es": "Mensaje (español)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "valve_changed",
+      "label": {
+        "en": "A GROHE valve opens or closes",
+        "fr": "Une vanne GROHE s'ouvre ou se ferme",
+        "de": "Ein GROHE-Ventil öffnet oder schließt",
+        "es": "Una válvula GROHE se abre o se cierra"
+      },
+      "description": {
+        "en": "A Sense Guard valve moved by itself (leak protection) or from the GROHE app. Orders given by Gladys do not fire it.",
+        "fr": "La vanne d'un Sense Guard a bougé d'elle-même (protection fuite) ou depuis l'application GROHE. Les ordres donnés par Gladys ne le déclenchent pas.",
+        "de": "Das Ventil eines Sense Guard hat sich von selbst (Leckschutz) oder über die GROHE-App bewegt. Befehle von Gladys lösen dies nicht aus.",
+        "es": "La válvula de un Sense Guard se ha movido sola (protección contra fugas) o desde la app GROHE. Las órdenes de Gladys no lo activan."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Sense Guard",
+            "fr": "Sense Guard",
+            "de": "Sense Guard",
+            "es": "Sense Guard"
+          },
+          "required": false
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "open",
+              "label": {
+                "en": "Open",
+                "fr": "Ouverte",
+                "de": "Offen",
+                "es": "Abierta"
+              }
+            },
+            {
+              "value": "closed",
+              "label": {
+                "en": "Closed",
+                "fr": "Fermée",
+                "de": "Geschlossen",
+                "es": "Cerrada"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "set_valve",
+      "label": {
+        "en": "Open or close a GROHE valve",
+        "fr": "Ouvrir ou fermer une vanne GROHE",
+        "de": "GROHE-Ventil öffnen oder schließen",
+        "es": "Abrir o cerrar una válvula GROHE"
+      },
+      "description": {
+        "en": "Shut off or restore the water with a Sense Guard.",
+        "fr": "Coupe ou rétablit l'eau avec un Sense Guard.",
+        "de": "Stellt das Wasser mit einem Sense Guard ab oder wieder an.",
+        "es": "Corta o restablece el agua con un Sense Guard."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Sense Guard",
+            "fr": "Sense Guard",
+            "de": "Sense Guard",
+            "es": "Sense Guard"
+          },
+          "required": true
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "Valve",
+            "fr": "Vanne",
+            "de": "Ventil",
+            "es": "Válvula"
+          },
+          "required": true,
+          "default": "closed",
+          "options": [
+            {
+              "value": "closed",
+              "label": {
+                "en": "Close (shut off the water)",
+                "fr": "Fermer (couper l'eau)",
+                "de": "Schließen (Wasser abstellen)",
+                "es": "Cerrar (cortar el agua)"
+              }
+            },
+            {
+              "value": "open",
+              "label": {
+                "en": "Open (restore the water)",
+                "fr": "Ouvrir (rétablir l'eau)",
+                "de": "Öffnen (Wasser freigeben)",
+                "es": "Abrir (restablecer el agua)"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "valve_open",
+          "type": "boolean",
+          "label": {
+            "en": "Valve open",
+            "fr": "Vanne ouverte",
+            "de": "Ventil offen",
+            "es": "Válvula abierta"
+          }
+        }
+      ]
+    },
+    {
+      "key": "measure_now",
+      "label": {
+        "en": "Measure the water now",
+        "fr": "Mesurer l'eau maintenant",
+        "de": "Wasser jetzt messen",
+        "es": "Medir el agua ahora"
+      },
+      "description": {
+        "en": "Ask a Sense Guard for a fresh flow, pressure and temperature reading.",
+        "fr": "Demande à un Sense Guard une nouvelle mesure du débit, de la pression et de la température.",
+        "de": "Fordert von einem Sense Guard eine neue Messung von Durchfluss, Druck und Temperatur an.",
+        "es": "Pide a un Sense Guard una nueva medida de caudal, presión y temperatura."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Sense Guard",
+            "fr": "Sense Guard",
+            "de": "Sense Guard",
+            "es": "Sense Guard"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "requested",
+          "type": "boolean",
+          "label": {
+            "en": "Measurement requested",
+            "fr": "Mesure demandée",
+            "de": "Messung angefordert",
+            "es": "Medida solicitada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "dispense_water",
+      "label": {
+        "en": "Tap water from a GROHE Blue",
+        "fr": "Servir de l'eau avec un GROHE Blue",
+        "de": "Wasser aus einem GROHE Blue zapfen",
+        "es": "Servir agua con un GROHE Blue"
+      },
+      "description": {
+        "en": "Pour still, medium or sparkling water from a GROHE Blue tap.",
+        "fr": "Sert de l'eau plate, légèrement gazeuse ou gazeuse avec un robinet GROHE Blue.",
+        "de": "Zapft stilles, medium oder sprudelndes Wasser aus einer GROHE-Blue-Armatur.",
+        "es": "Sirve agua sin gas, con poco gas o con gas de un grifo GROHE Blue."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "GROHE Blue",
+            "fr": "GROHE Blue",
+            "de": "GROHE Blue",
+            "es": "GROHE Blue"
+          },
+          "required": true
+        },
+        {
+          "key": "water_type",
+          "type": "select",
+          "label": {
+            "en": "Water",
+            "fr": "Eau",
+            "de": "Wasser",
+            "es": "Agua"
+          },
+          "required": true,
+          "default": "still",
+          "options": [
+            {
+              "value": "still",
+              "label": {
+                "en": "Still",
+                "fr": "Plate",
+                "de": "Still",
+                "es": "Sin gas"
+              }
+            },
+            {
+              "value": "medium",
+              "label": {
+                "en": "Medium",
+                "fr": "Légèrement gazeuse",
+                "de": "Medium",
+                "es": "Con poco gas"
+              }
+            },
+            {
+              "value": "carbonated",
+              "label": {
+                "en": "Sparkling",
+                "fr": "Gazeuse",
+                "de": "Sprudelnd",
+                "es": "Con gas"
+              }
+            }
+          ]
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount (ml)",
+            "fr": "Quantité (ml)",
+            "de": "Menge (ml)",
+            "es": "Cantidad (ml)"
+          },
+          "description": {
+            "en": "50 to 2000 ml, in steps of 50.",
+            "fr": "50 à 2000 ml, par pas de 50.",
+            "de": "50 bis 2000 ml, in Schritten von 50.",
+            "es": "50 a 2000 ml, en pasos de 50."
+          },
+          "required": true,
+          "default": 250,
+          "min": 50,
+          "max": 2000
+        }
+      ],
+      "outputs": [
+        {
+          "key": "amount_ml",
+          "type": "number",
+          "label": {
+            "en": "Amount asked (ml)",
+            "fr": "Quantité demandée (ml)",
+            "de": "Angeforderte Menge (ml)",
+            "es": "Cantidad pedida (ml)"
+          }
+        }
+      ]
+    }
+  ]
+}

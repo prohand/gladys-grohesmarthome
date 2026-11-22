@@ -1,0 +1,141 @@
+# GROHE Smarthome — Dokumentation
+
+Diese Integration bringt deine GROHE-Smarthome-Geräte in Gladys: Wasserleck-Erkennung,
+Wasserabsperrung, Druck und Verbrauch sowie die GROHE-Blue-Armatur.
+
+## Unterstützte Geräte
+
+| Gerät                          | Was Gladys anzeigt                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| GROHE Sense                    | Wasserleck, Temperatur, Luftfeuchtigkeit, Batterie                                                     |
+| GROHE Sense Guard              | Wasserventil (öffnen / schließen), Wasserleck, Durchfluss, Druck, Wassertemperatur, heutiger Verbrauch |
+| GROHE Blue Home / Professional | Verbleibender Filter, verbleibendes CO2                                                                |
+
+## Bevor du beginnst
+
+- Deine Geräte sind in der App **GROHE Sense** (auch GROHE ONDUS genannt) eingerichtet
+  und funktionieren dort.
+- Du kennst E-Mail und Passwort dieses App-Kontos.
+- Gladys hat Internetzugang: GROHE-Geräte sprechen nur mit der GROHE-Cloud. In deinem
+  lokalen Netzwerk ist nichts einzurichten.
+
+## Einrichtung
+
+1. Öffne in Gladys **Integrationen**, suche **GROHE Smarthome** und installiere es.
+2. Gib im Bildschirm **Konfiguration** deine **GROHE-E-Mail** und dein
+   **GROHE-Passwort** ein und speichere.
+3. Klicke auf **Verbindung testen**: Die Meldung listet die gefundenen Geräte auf.
+4. Öffne den Reiter **Entdecken** und füge die gewünschten Geräte hinzu.
+
+Die Werte erscheinen beim nächsten Lesen der GROHE-Cloud (standardmäßig alle
+5 Minuten).
+
+### Einstellungen
+
+| Einstellung                  | Standard | Wirkung                                                                                                |
+| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| GROHE-E-Mail                 | —        | Die E-Mail der GROHE-Sense-App.                                                                        |
+| GROHE-Passwort               | —        | Ihr Passwort. Als Geheimnis gespeichert, nur an GROHE gesendet.                                        |
+| Aktualisierungsintervall (s) | 300      | Wie oft die GROHE-Cloud gelesen wird (60 bis 3600). Ein Lesevorgang deckt alle Geräte ab.              |
+| Ausführliche Protokolle      | aus      | Schreibt jeden Lesevorgang in die Protokolle, um ein Problem zu verstehen. Nie Passwörter oder Tokens. |
+
+Unter 300 Sekunden kann GROHE dein Konto ausbremsen: Behalte den Standardwert, außer
+du brauchst wirklich schnellere Werte.
+
+## Die Geräte
+
+### GROHE Sense
+
+- **Wasserleck**: 1, wenn die GROHE-App eine ungelesene Überschwemmungswarnung für
+  diesen Sensor hat. Geht auf 0 zurück, sobald du die Warnung in der GROHE-App liest.
+- **Temperatur**, **Luftfeuchtigkeit**, **Batterie**.
+
+Der Sense läuft mit Batterien und sendet seine Werte nur wenige Male am Tag: Seine
+Werte sind nicht live. Eine Überschwemmungswarnung wird sofort gesendet.
+
+### GROHE Sense Guard
+
+- **Wasserventil**: ein Schalter. Ein = offen (Wasser fließt), aus = geschlossen
+  (Wasser abgestellt). Du kannst ihn von Gladys aus schalten.
+- **Wasserleck**: ungelesene Warnung über erkanntes Wasser, Rohrbruch oder Mikroleck.
+- **Wasserdurchfluss** (m³/h), **Wasserdruck** (bar), **Wassertemperatur** (°C, im Rohr
+  gemessen: Sie zählt nicht zur Raumtemperatur), **Heute verbraucht** (Liter).
+
+### GROHE Blue Home / Professional
+
+- **Verbleibender Filter** und **verbleibendes CO2**, in Prozent.
+- Wasser zapfen ist eine Szenenaktion (siehe unten).
+
+## Szenen
+
+### Auslöser
+
+| Auslöser                                   | Wann                                                                                                 | Filter               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------------------- |
+| **Ein GROHE-Wasserleck wird erkannt**      | Neue Warnung: Überschwemmung, erkanntes Wasser, Rohrbruch oder Mikroleck                             | Gerät                |
+| **Eine GROHE-Benachrichtigung trifft ein** | Jede neue Benachrichtigung der GROHE-App (Frost, schwache Batterie, ungewöhnlicher Verbrauch, Leck…) | Gerät, Stufe         |
+| **Ein GROHE-Ventil öffnet oder schließt**  | Das Ventil eines Sense Guard hat sich von selbst (Leckschutz) oder über die GROHE-App bewegt         | Sense Guard, Zustand |
+
+Befehle von Gladys lösen **Ein GROHE-Ventil öffnet oder schließt** nie aus.
+
+Benachrichtigungen, die beim Start der Integration schon in der GROHE-App sind, werden
+nicht erneut abgespielt: Nur neue lösen die Szenen aus.
+
+Die Auslöser geben den folgenden Aktionen der Szene diese Variablen:
+
+- `device_name`: der Name des Geräts;
+- `code`: der GROHE-Code der Benachrichtigung (zum Beispiel `30:0` für Überschwemmung);
+- `message_en`, `message_fr`, `message_de`, `message_es`: der Text der Benachrichtigung
+  in jeder Sprache;
+- `level` (Benachrichtigungs-Auslöser): `info`, `warning` oder `alarm`;
+- `state` (Ventil-Auslöser): `open` oder `closed`.
+
+### Aktionen
+
+| Aktion                                 | Felder                                                         | Ergebnis     |
+| -------------------------------------- | -------------------------------------------------------------- | ------------ |
+| **GROHE-Ventil öffnen oder schließen** | Sense Guard, öffnen oder schließen                             | `valve_open` |
+| **Wasser jetzt messen**                | Sense Guard                                                    | `requested`  |
+| **Wasser aus einem GROHE Blue zapfen** | GROHE Blue, still / medium / sprudelnd, Menge (50 bis 2000 ml) | `amount_ml`  |
+
+### Beispiel: Wasser bei einem Leck abstellen
+
+1. Auslöser: **Ein GROHE-Wasserleck wird erkannt** (beliebiges Gerät).
+2. Aktion: **GROHE-Ventil öffnen oder schließen** → dein Sense Guard → **Schließen**.
+3. Aktion: eine Nachricht senden, zum Beispiel „Leck: {{triggerEvent.data.message_de}}
+   ({{triggerEvent.data.device_name}})“.
+
+## Dashboard-Widget
+
+Füge das Widget **GROHE-Wasser** zu einem Dashboard hinzu. Es zeigt:
+
+- ob die GROHE-Cloud antwortet und wann sie zuletzt gelesen wurde;
+- laufende Lecks (in Rot) und den Zustand jedes Ventils;
+- zwei Live-Kacheln: Wasserdruck und heutiger Verbrauch (oder Temperatur und
+  Luftfeuchtigkeit eines Sense, wenn du keinen Sense Guard hast);
+- die letzten GROHE-Benachrichtigungen (standardmäßig 5, 0 bis 8 in den
+  Widget-Einstellungen);
+- Tasten: **Wasser abstellen** / **Wasser öffnen**, **Aktualisieren**,
+  **Dokumentation**.
+
+## Fehlerbehebung
+
+| Problem                                      | Was tun                                                                                |
+| -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| „GROHE hat die Anmeldung abgelehnt“          | Prüfe E-Mail und Passwort: Melde dich damit in der GROHE-Sense-App an.                 |
+| „Die GROHE-Cloud ist nicht erreichbar“       | Prüfe den Internetzugang von Gladys.                                                   |
+| „Verbunden, aber kein Gerät gefunden“        | Die Geräte müssen in der GROHE-Sense-App eingerichtet sein, im selben Konto.           |
+| „Die GROHE-Cloud bittet um weniger Anfragen“ | Erhöhe das Aktualisierungsintervall (300 Sekunden oder mehr).                          |
+| Ein Sense-Wert ändert sich nicht             | Normal: Der Sense sendet seine Werte nur wenige Male am Tag.                           |
+| Wasserleck bleibt auf 1                      | Lies die Warnung in der GROHE-App: Das Leck geht beim nächsten Lesen auf 0 zurück.     |
+| Etwas anderes                                | Schalte **Ausführliche Protokolle** ein, wiederhole es und sieh dir die Protokolle an. |
+
+## Datenschutz und Sicherheit
+
+- E-Mail und Passwort werden nur an die GROHE-Cloud gesendet, über HTTPS.
+- Die GROHE-Tokens bleiben im Speicher; nichts wird auf die Festplatte geschrieben.
+- Passwörter und Tokens erscheinen nie in den Protokollen.
+- Siehe [SECURITY.md](../SECURITY.md), um eine Schwachstelle zu melden.
+
+Dieses Projekt ist nicht mit GROHE verbunden. GROHE veröffentlicht keine offizielle API:
+Die Integration nutzt die der GROHE-Sense-App, die GROHE jederzeit ändern kann.
