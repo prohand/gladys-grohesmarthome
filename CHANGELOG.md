@@ -6,6 +6,10 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
+- Maintenance release, no functional change.
+
 ## [1.0.1] - 2026-11-22
 
 ### Added
@@ -29,5 +33,6 @@ All notable changes to this integration are documented here. The format follows
 - Catalog: `cloud` transport, search keywords and the European countries GROHE
   Smarthome is sold in.
 
-[Unreleased]: https://github.com/prohand/gladys-grohesmarthome/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/prohand/gladys-grohesmarthome/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/prohand/gladys-grohesmarthome/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/prohand/gladys-grohesmarthome/releases/tag/v1.0.1
